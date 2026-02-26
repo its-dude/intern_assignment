@@ -17,7 +17,7 @@ const signupSchema = z.object({
 })
 
 const signinSchema = z.object({
-    firstName: z.string().min(2),
+    email: z.email(),
     password: passwordSchema
 })
 
@@ -38,5 +38,24 @@ export const signup = async (req: Request, res: Response) => {
         return res.status(201).json({success: true, message: "Signup successful"})
     } catch (err: any) {
         return res.status(400).json({success: false, message: err.message})
+    }
+}
+
+export const signin = async (req: Request, res: Response) => {
+    const requestBody = signinSchema.safeParse(req.body)
+
+    if (!requestBody.success) {
+        const errors = requestBody.error.issues.map(err => ({
+            field: err.path[0],
+            message: err.message
+        }))
+        return res.status(400).json({success: false, ...errors})
+    }
+
+    try{
+        const token = await authServices.signin(requestBody.data)
+        return res.status(200).json({success: true, message: "Signin successful", token})
+    }catch (err: any) {
+        return res.status(401).json({success: false, message: err.message})
     }
 }
