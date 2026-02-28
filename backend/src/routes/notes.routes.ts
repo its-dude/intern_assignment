@@ -5,3 +5,4 @@ import { auth } from "../middlewares/auth.middleware"
 export const notesRouter = express.Router()
 
 notesRouter.get('/', auth, notesController.getNotes)
+notesRouter.post('/',auth, notesController.createNote)

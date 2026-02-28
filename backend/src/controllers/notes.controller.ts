@@ -11,3 +11,26 @@ export const getNotes = async (req: Request, res: Response) => {
     }
 }
 
+const noteSchema = z.object({
+    title: z.string().min(2),
+    text: z.string().max(500)
+})
+
+export const createNote = async (req: Request, res: Response) => {
+    const requestBody = noteSchema.safeParse(req.body)
+
+    if (!requestBody.success) {
+        const errors = requestBody.error.issues.map(err => ({
+            field: err.path[0],
+            message: err.message
+        }))
+        return res.status(400).json({success:false, ...errors})
+    }
+
+    try{
+        await notesService.createNote(requestBody.data, req.userId as number)
+        return res.status(200).json({success: true, message: "note created."})
+    }catch (err: any) {
+        return res.status(400).json({success: false, message:err.message})
+    }
+}
