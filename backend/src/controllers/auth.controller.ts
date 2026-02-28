@@ -1,6 +1,6 @@
 import { Request, Response } from "express"
 import { success, z } from "zod"
-import { authServices } from "../services/index.services"
+import { authService } from "../services/index.services"
 
 const passwordSchema = z
     .string()
@@ -34,7 +34,7 @@ export const signup = async (req: Request, res: Response) => {
     }
     
     try{
-        await authServices.signup(requestBody.data)
+        await authService.signup(requestBody.data)
         return res.status(201).json({success: true, message: "Signup successful"})
     } catch (err: any) {
         return res.status(400).json({success: false, message: err.message})
@@ -53,7 +53,7 @@ export const signin = async (req: Request, res: Response) => {
     }
 
     try{
-        const token = await authServices.signin(requestBody.data)
+        const token = await authService.signin(requestBody.data)
         return res.status(200).json({success: true, message: "Signin successful", token})
     }catch (err: any) {
         return res.status(401).json({success: false, message: err.message})
