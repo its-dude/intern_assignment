@@ -22,3 +22,12 @@ export const createANote = (note: { title: string, text: string }, userId: numbe
         }
     })
 }
+
+export const updateNoteById = (noteId: number, updateData:{title?: string, text?: string}) => {
+    return prisma.note.update({
+        where:{
+            id: noteId
+        },
+        data: updateData
+    })
+}
